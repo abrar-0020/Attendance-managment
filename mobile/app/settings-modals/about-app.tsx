@@ -27,7 +27,7 @@ export default function AboutApp() {
              <MaterialIcons name="school" size={48} color="white" />
           </View>
           <Text style={styles.appName}>AttendMe</Text>
-          <Text style={styles.versionText}>Version 2.0.0</Text>
+          <Text style={styles.versionText}>Version 2.1.1</Text>
         </View>
 
         <View style={styles.section}>

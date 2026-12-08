@@ -173,7 +173,7 @@ export default function SettingsView() {
               </View>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>About App</Text>
-                <Text style={styles.settingDesc}>Version 2.0.0</Text>
+                <Text style={styles.settingDesc}>Version 2.1.1</Text>
               </View>
               <Chevron />
             </TouchableOpacity>

@@ -184,13 +184,19 @@ export const linwaysSync = {
         ttResult = await _fetchTimetable(resolvedStudentId, _sessionToken, _sessionCookie, fromDate, toDate);
       }
 
+      // Step 3b: Fetch academic calendar / holidays (latest APK behaviour)
+      const calendarPayloads = await _fetchAcademicCalendar(resolvedStudentId, _sessionToken, _sessionCookie, fromDate, toDate);
+
       let ttDiag = '';
       if (ttResult.ok && ttResult.data) {
-        await _mapAndSaveTimetable(ttResult.data);
+        await _mapAndSaveTimetable(ttResult.data, calendarPayloads);
         const savedTT = await storage.getTimetable() || [];
         ttDiag = `TT OK (${savedTT.length} classes)`;
       } else {
         ttDiag = `TT FAIL: ${ttResult.error || 'unknown'}`;
+        if (calendarPayloads.length > 0) {
+          await _saveHolidaysFromPayloads(calendarPayloads);
+        }
       }
 
       // Step 4: Map and save daily attendance
@@ -470,7 +476,7 @@ async function _login(username: string, password: string): Promise<any> {
 async function _fetchTimetable(studentId: string, token: string | null, cookieStr: string | null, fromDate: string, toDate: string): Promise<any> {
   try {
     const stIdParam = studentId ? `studentId=${studentId}&` : '';
-    const url = `${TIMETABLE_URL}?${stIdParam}getStudentAbsentStatus=true&fetchOnlyCurrentBatchDetails=false&getDaywise=true&fromDate=${fromDate}&toDate=${toDate}&includeIsOpenToAll=true&checkAttendanceMarkedDetails=true&requiredOtherStaffHour=true`;
+    const url = `${TIMETABLE_URL}?${stIdParam}getStudentAbsentStatus=true&fetchOnlyCurrentBatchDetails=true&getDaywise=true&fromDate=${fromDate}&toDate=${toDate}&includeIsOpenToAll=true&checkAttendanceMarkedDetails=true&requiredOtherStaffHour=true`;
     const headers: any = {
       'Content-Type': 'application/json',
       'Origin': 'https://presidencyuniversity.linways.com',
@@ -507,7 +513,7 @@ async function _fetchTimetable(studentId: string, token: string | null, cookieSt
   }
 }
 
-async function _mapAndSaveTimetable(payload: any) {
+async function _mapAndSaveTimetable(payload: any, calendarPayloads: any[] = []) {
   if (!payload || !payload.data) {
     console.warn('[LinwaysSync] _mapAndSaveTimetable: No payload data');
     return;
@@ -611,8 +617,13 @@ async function _mapAndSaveTimetable(payload: any) {
 
   if (newTimetableEntries.length > 0) {
     await storage.saveTimetable(newTimetableEntries);
-    console.log(`[LinwaysSync] Saved ${newTimetableEntries.length} recurring weekly classes`);
+    console.log(`[LinwaysSync] Saved ${newTimetableEntries.length} classes`);
+    console.log(`[LinwaysSync] Updated active weekly timetable with ${newTimetableEntries.length} classes`);
   }
+
+  // Holidays: extract from timetable payload + academic-calendar payloads,
+  // merged by date over whatever is already stored (latest APK behaviour)
+  await _saveHolidaysFromPayloads([payload, ...calendarPayloads]);
 
   if (earliestDate) {
     const rawStartDate = await storage.getStartDate();
@@ -787,6 +798,144 @@ async function _mapAndSaveDailyAttendance(payload: any): Promise<number> {
   }
 
   return count;
+}
+
+
+async function _saveHolidaysFromPayloads(payloads: any[]) {
+  const extracted: any[] = [];
+  for (const payload of payloads) {
+    if (payload) extractHolidaysDeep(payload, extracted);
+  }
+  if (extracted.length === 0) return;
+  const existing = await storage.getHolidays() || [];
+  const byDate = new Map<string, any>();
+  for (const h of existing) {
+    if (h && h.date) byDate.set(h.date, h);
+  }
+  for (const h of extracted) {
+    if (h && h.date) byDate.set(h.date, h);
+  }
+  const merged = Array.from(byDate.values());
+  await storage.saveHolidays(merged);
+  console.log(`[LinwaysSync] Saved ${merged.length} holidays`);
+}
+
+// Deep-scan a payload for holiday entries (latest APK behaviour).
+// An object counts as a holiday if isHoliday/is_holiday/holiday is truthy
+// (true / 1 / '1' / 'true'), or its name/type text mentions "holiday".
+// Date ranges (start..end) are expanded day by day; deduped by date.
+function extractHolidaysDeep(node: any, out: any[] = [], seen: Set<any> = new Set()): any[] {
+  if (!node || typeof node !== 'object') return out;
+  if (seen.has(node)) return out;
+  seen.add(node);
+
+  if (Array.isArray(node)) {
+    for (const item of node) extractHolidaysDeep(item, out, seen);
+    return out;
+  }
+
+  const name = String(
+    node.title || node.name || node.eventName || node.holidayName ||
+    node.holiday_name || node.description || node.reason || node.holidayReason || ''
+  );
+  const typeText = [node.category, node.status, node.dayType, node.day_type]
+    .filter(Boolean).join(' ').toLowerCase();
+
+  const flagVal = node.isHoliday !== undefined ? node.isHoliday
+    : node.is_holiday !== undefined ? node.is_holiday
+    : node.holiday;
+  let flagHoliday = false;
+  if (typeof flagVal === 'boolean') flagHoliday = flagVal;
+  else if (flagVal !== undefined && flagVal !== null && flagVal !== '') {
+    const fv = String(flagVal).toLowerCase();
+    flagHoliday = fv === '1' || fv === 'true';
+  }
+
+  if (flagHoliday || /holiday/i.test(name) || typeText.includes('holiday')) {
+    const rawStart = node.date || node.startDate || node.fromDate || node.eventDate ||
+      node.attendance_date || node.day || node.start_date;
+    const rawEnd = node.endDate || node.toDate || node.end_date || rawStart;
+    const start = rawStart ? _normaliseDate(String(rawStart)) : null;
+    const end = rawEnd ? (_normaliseDate(String(rawEnd)) || start) : start;
+    if (start) {
+      const holidayName = name.trim() || 'University Holiday';
+      try {
+        const cur = new Date(start + 'T00:00:00');
+        const last = new Date((end || start) + 'T00:00:00');
+        while (cur <= last) {
+          const dateStr = _formatDate(cur);
+          if (!out.some((h: any) => h.date === dateStr)) {
+            out.push({ date: dateStr, name: holidayName });
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+      } catch (e) {
+        if (!out.some((h: any) => h.date === start)) {
+          out.push({ date: start, name: holidayName });
+        }
+      }
+    }
+  }
+
+  for (const key of Object.keys(node)) {
+    if (key === 'hours') continue;
+    const val = node[key];
+    if (val && typeof val === 'object') extractHolidaysDeep(val, out, seen);
+  }
+  return out;
+}
+
+// Fetch academic-calendar / holiday payloads, trying several known Linways
+// endpoint shapes (latest APK behaviour). Returns every successful JSON
+// payload; failures are logged and skipped, never thrown.
+async function _fetchAcademicCalendar(studentId: string, token: string | null, cookieStr: string | null, fromDate: string, toDate: string): Promise<any[]> {
+  const formatDDMMYYYY = (iso: string) => {
+    const parts = String(iso).split('-');
+    return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : iso;
+  };
+  const sid = studentId ? `studentId=${studentId}&` : '';
+  const range = `fromDate=${formatDDMMYYYY(fromDate)}&toDate=${formatDDMMYYYY(toDate)}`;
+  const bases = [
+    '/academics/api/v1/academic-calender/events/',
+    '/academics/api/v1/student/get-my-holidays-events',
+    '/academics/api/v1/academic-calender/get-calender-filter-data-student/',
+    '/academics/api/v1/student/get-my-daily-schedule',
+  ];
+  const candidates: string[] = [];
+  for (const base of bases) candidates.push(`${base}?${sid}${range}`);
+  for (const base of bases) {
+    candidates.push(`${base}?${sid}`);
+    candidates.push(base);
+  }
+
+  const headers: any = {
+    'Accept': 'application/json, text/plain, */*',
+    'Content-Type': 'application/json',
+    'Origin': LINWAYS_BASE,
+    'Referer': `${LINWAYS_BASE}/`,
+    'User-Agent': 'MobileClient',
+    'x-menu-code': 'STUDENT_LOGIN',
+  };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  if (cookieStr) headers['Cookie'] = cookieStr;
+
+  const payloads: any[] = [];
+  for (const path of candidates) {
+    try {
+      const res = await fetchWithTimeout(`${LINWAYS_BASE}${path}`, {
+        method: 'GET',
+        headers,
+      }, 5000);
+      console.log('[LinwaysSync] _fetchAcademicCalendar check: ' + path.split('?')[0] + ' -> ' + res.status);
+      if (!res.ok) continue;
+      const json = await res.json();
+      console.log('[LinwaysSync] calendar response from ' + path.split('?')[0] + ':' + JSON.stringify(json).substring(0, 300));
+      if (json) payloads.push(json);
+    } catch (e) {
+      // try next candidate
+    }
+  }
+  return payloads;
 }
 
 function _normaliseDate(raw: string) {

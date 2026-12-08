@@ -2,7 +2,7 @@
   "expo": {
     "name": "AttendMe",
     "slug": "mobile",
-    "version": "2.0.0",
+    "version": "2.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mobile",
@@ -19,7 +19,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mr.bombastic.mobile"
+      "package": "com.mr.bombastic.mobile",
+      "versionCode": 3
     },
     "web": {
       "bundler": "metro",
@@ -64,7 +65,8 @@
         {
           "android": {
             "enableProguardInReleaseBuilds": true,
-            "enableShrinkResourcesInReleaseBuilds": true
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "enableMinifyInReleaseBuilds": true
           }
         }
       ]
