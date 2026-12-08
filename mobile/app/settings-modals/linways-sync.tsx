@@ -19,6 +19,7 @@ export default function LinwaysSyncModal() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [autoSync, setAutoSync] = useState(true);
+  const [subdomain, setSubdomain] = useState('presidencyuniversity');
 
   // Result state
   const [importedCount, setImportedCount] = useState(0);
@@ -34,6 +35,7 @@ export default function LinwaysSyncModal() {
       setUsername(cfg.username || '');
       setPassword(cfg.password || '');
       setAutoSync(cfg.autoSync !== false);
+      setSubdomain(cfg.subdomain || cfg.collegeUrl || 'presidencyuniversity');
     }
     const label = await linwaysSync.getLastSyncedLabel();
     if (label) setLastSynced(label);
@@ -41,12 +43,14 @@ export default function LinwaysSyncModal() {
 
   const handleSave = async () => {
     if (!username.trim() || !password.trim()) {
-      Alert.alert("Error", 'Please fill in both fields.');
+      Alert.alert("Error", 'Please fill in username and password.');
       return;
     }
 
     const startDate = await storage.getStartDate();
     const config = {
+      subdomain: subdomain.trim() || 'presidencyuniversity',
+      collegeUrl: subdomain.trim() || 'presidencyuniversity',
       username: username.trim(),
       password: password.trim(),
       autoSync,
@@ -65,10 +69,6 @@ export default function LinwaysSyncModal() {
         setImportedCount(result.imported || 0);
         setLastSynced('Just now');
         setStep('success');
-        // Temporary diagnostic alert — remove after debugging
-        if ((result as any).debug) {
-          setTimeout(() => Alert.alert("Sync Debug", (result as any).debug), 500);
-        }
       } else {
         Alert.alert("Sync Failed", result.error || 'Unknown error.');
         setStep('form');
@@ -97,6 +97,7 @@ export default function LinwaysSyncModal() {
             // Clear form state and stay on the login screen
             setUsername('');
             setPassword('');
+            setSubdomain('presidencyuniversity');
             setLastSynced('');
             setImportedCount(0);
          }}
@@ -124,7 +125,7 @@ export default function LinwaysSyncModal() {
             <MaterialIcons name="sync-lock" size={48} color={theme.colors.primary} />
             <Text style={styles.title}>Auto-Sync Attendance</Text>
             <Text style={styles.subtitle}>
-              Enter your Presidency University portal credentials. AttendMe will fetch
+              Enter your Linways portal credentials. AttendMe will fetch
               your daily attendance automatically every time the app opens.
             </Text>
           </View>
@@ -137,6 +138,17 @@ export default function LinwaysSyncModal() {
           ) : null}
 
           <View style={styles.formGroup}>
+            <Text style={styles.label}>College Subdomain</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="e.g. presidencyuniversity"
+              autoCapitalize="none"
+              value={subdomain}
+              onChangeText={setSubdomain}
+              placeholderTextColor={theme.colors.outlineVariant}
+            />
+            <Text style={styles.toggleSub}>e.g. "presidencyuniversity" for presidencyuniversity.linways.com</Text>
+
             <Text style={styles.label}>University Username</Text>
             <TextInput
               style={styles.input}
