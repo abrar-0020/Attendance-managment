@@ -117,7 +117,8 @@ export default function CalendarView() {
     <>
       <AnimatedFadeIn delay={0}>
         <View style={styles.header}>
-          <Text style={styles.pageTitle}>Attendance History</Text>
+          <Text style={styles.pageKicker}>{getMonthLabel()}</Text>
+          <Text style={styles.pageTitle}>History</Text>
         </View>
       </AnimatedFadeIn>
 
@@ -134,7 +135,7 @@ export default function CalendarView() {
           </View>
           
           <View style={styles.weekdays}>
-            {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d, i) => (
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => (
               <Text key={i} style={styles.weekdayText}>{d}</Text>
             ))}
           </View>
@@ -152,15 +153,24 @@ export default function CalendarView() {
               return (
                 <TouchableOpacity 
                   key={`day-${i}`} 
-                  style={[styles.dayCell, isSelected && styles.dayCellSelected]}
+                  style={styles.dayCell}
                   onPress={() => { haptics.selection(); setSelectedDate(d.dateStr); }}
                 >
-                  <Text style={[styles.dayText, isSelected && styles.dayTextSelected]}>{d.day}</Text>
-                  <View style={[styles.dayDot, { backgroundColor: dotColor }]} />
+                  <View style={[styles.dayCircle, isSelected && styles.dayCellSelected]}>
+                    <Text style={[styles.dayText, isSelected && styles.dayTextSelected]}>{d.day}</Text>
+                  </View>
+                  <View style={[styles.dayDot, { backgroundColor: isSelected ? theme.colors.primary : dotColor }]} />
                 </TouchableOpacity>
               );
             })}
           </View>
+        </View>
+      </AnimatedFadeIn>
+
+      <AnimatedFadeIn delay={80}>
+        <View style={styles.legend}>
+          <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: theme.colors.secondary }]} /><Text style={styles.legendText}>Class day</Text></View>
+          <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: theme.colors.error }]} /><Text style={styles.legendText}>Holiday / no class</Text></View>
         </View>
       </AnimatedFadeIn>
 
@@ -179,7 +189,7 @@ export default function CalendarView() {
       return (
         <AnimatedFadeIn delay={150}>
           <View style={styles.holidayBanner}>
-            <MaterialIcons name="celebration" size={32} color={theme.colors.onPrimaryContainer} style={styles.holidayIcon} />
+            <MaterialIcons name="celebration" size={32} color="#FF9F0A" style={styles.holidayIcon} />
             <View>
               <Text style={styles.holidayTitle}>Holiday</Text>
               <Text style={styles.holidayName}>{holiday.name}</Text>
@@ -193,7 +203,7 @@ export default function CalendarView() {
       return (
         <AnimatedFadeIn delay={150}>
           <View style={styles.emptyState}>
-            <MaterialIcons name="weekend" size={48} color={theme.colors.outlineVariant} />
+            <MaterialIcons name="weekend" size={48} color={theme.colors.outline} />
             <Text style={styles.emptyTitle}>No classes on Sunday.</Text>
           </View>
         </AnimatedFadeIn>
@@ -247,17 +257,15 @@ export default function CalendarView() {
 
 const makeStyles = (theme: any) => StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },
-  scrollContent: { padding: 24, paddingBottom: 100 },
-  header: { marginBottom: 24 },
-  pageTitle: { fontSize: 24, fontWeight: '700', color: theme.colors.onSurface, fontFamily: 'Manrope-Bold' },
-  
+  scrollContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 120 },
+  header: {},
+  pageKicker: { fontSize: 15, fontWeight: '500', color: theme.colors.onSurfaceVariant },
+  pageTitle: { fontSize: 34, fontWeight: '700', letterSpacing: -0.4, color: theme.colors.onSurface, marginTop: 2 },
   calendarCard: {
     backgroundColor: theme.colors.surface,
-    borderRadius: 24,
+    borderRadius: 26,
     padding: 20,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: theme.colors.outlineVariant,
+    marginTop: 18,
   },
   monthHeader: {
     flexDirection: 'row',
@@ -266,29 +274,28 @@ const makeStyles = (theme: any) => StyleSheet.create({
     marginBottom: 16,
   },
   navBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: theme.colors.surfaceContainer,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: theme.colors.surfaceVariant,
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthLabel: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '600',
     color: theme.colors.onSurface,
-    fontFamily: 'Manrope-SemiBold',
   },
   weekdays: {
     flexDirection: 'row',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   weekdayText: {
     flex: 1,
     textAlign: 'center',
     fontSize: 12,
+    fontWeight: '600',
     color: theme.colors.onSurfaceVariant,
-    fontFamily: 'Manrope-Medium',
   },
   daysGrid: {
     flexDirection: 'row',
@@ -296,50 +303,55 @@ const makeStyles = (theme: any) => StyleSheet.create({
   },
   dayCell: {
     width: `${100 / 7}%`,
-    aspectRatio: 1,
+    alignItems: 'center',
+    paddingVertical: 2,
+  },
+  dayCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 4,
   },
   dayCellSelected: {
     backgroundColor: theme.colors.primary,
-    borderRadius: 12,
   },
   dayText: {
-    fontSize: 14,
+    fontSize: 16,
     color: theme.colors.onSurface,
-    fontFamily: 'Manrope-Medium',
   },
   dayTextSelected: {
     color: 'white',
-    fontFamily: 'Manrope-Bold',
+    fontWeight: '700',
   },
   dayDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    marginTop: 4,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    marginTop: 2,
   },
-
-  classesSectionHeader: { marginBottom: 16 },
+  legend: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: 14 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendDot: { width: 7, height: 7, borderRadius: 4 },
+  legendText: { fontSize: 13, color: theme.colors.onSurfaceVariant },
+  classesSectionHeader: { marginTop: 26, marginBottom: 10 },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -0.3,
     color: theme.colors.onSurface,
-    marginBottom: 16,
-    fontFamily: 'Manrope-SemiBold',
   },
   holidayBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.primaryContainer,
+    backgroundColor: 'rgba(255,159,10,0.16)',
     padding: 16,
-    borderRadius: 16,
+    borderRadius: 20,
     marginBottom: 16,
   },
   holidayIcon: { marginRight: 16 },
-  holidayTitle: { fontSize: 12, fontWeight: '600', color: theme.colors.onPrimaryContainer, marginBottom: 2, fontFamily: 'Manrope-SemiBold' },
-  holidayName: { fontSize: 16, color: theme.colors.onPrimaryContainer, fontFamily: 'Manrope-Medium' },
-  emptyState: { alignItems: 'center', justifyContent: 'center', padding: 40, backgroundColor: theme.colors.surface, borderRadius: 16, borderWidth: 1, borderColor: theme.colors.outlineVariant },
-  emptyTitle: { fontSize: 16, color: theme.colors.onSurfaceVariant, marginTop: 16, fontFamily: 'Manrope-Medium' },
+  holidayTitle: { fontSize: 13, fontWeight: '600', color: theme.colors.onSurface, marginBottom: 2 },
+  holidayName: { fontSize: 17, fontWeight: '600', color: theme.colors.onSurface },
+  emptyState: { alignItems: 'center', justifyContent: 'center', padding: 40, backgroundColor: theme.colors.surface, borderRadius: 26 },
+  emptyTitle: { fontSize: 16, color: theme.colors.onSurfaceVariant, marginTop: 16 },
 });

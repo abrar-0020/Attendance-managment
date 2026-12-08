@@ -1,80 +1,84 @@
+// Apple-style design tokens (iOS system colours, grouped backgrounds).
+// Token names are unchanged so every screen keeps working as before;
+// only the values changed.
+
 export const lightTheme = {
   colors: {
-    primary: '#5a7d6f',
-    primaryDark: '#4a6d5f',
+    primary: '#007AFF',
+    primaryDark: '#0062CC',
     onPrimary: '#ffffff',
-    primaryContainer: '#e6f0eb',
-    onPrimaryContainer: '#2c4238',
-    secondary: '#059669',
+    primaryContainer: '#E3F0FF',
+    onPrimaryContainer: '#004A99',
+    secondary: '#34C759',
     onSecondary: '#ffffff',
-    secondaryContainer: '#d1fae5',
-    onSecondaryContainer: '#065f46',
-    tertiary: '#d4183d', // destructive
+    secondaryContainer: '#E2F7E8',
+    onSecondaryContainer: '#14632B',
+    tertiary: '#FF3B30',
     onTertiary: '#ffffff',
-    tertiaryContainer: '#fce8ec',
-    onTertiaryContainer: '#991b1b',
-    error: '#d4183d',
+    tertiaryContainer: '#FFE9E8',
+    onTertiaryContainer: '#8F1D16',
+    error: '#FF3B30',
     onError: '#ffffff',
-    errorContainer: '#fce8ec',
-    onErrorContainer: '#991b1b',
-    background: '#ffffff', // exact from design
-    onBackground: '#252525', // approximate oklch(0.145 0 0)
-    surface: '#ffffff',
-    onSurface: '#252525',
-    surfaceVariant: '#ececf0', // muted from design
-    onSurfaceVariant: '#717182', // muted-foreground from design
-    surfaceContainerLowest: '#ffffff',
-    surfaceContainerLow: '#fbfbfc',
-    surfaceContainer: '#f3f3f5', // input-background from design
-    surfaceContainerHigh: '#ececf0',
-    surfaceContainerHighest: '#cbced4',
-    outline: 'rgba(0, 0, 0, 0.1)', // border from design
-    outlineVariant: 'rgba(0, 0, 0, 0.05)',
+    errorContainer: '#FFE9E8',
+    onErrorContainer: '#8F1D16',
+    background: '#F2F2F7',
+    onBackground: '#000000',
+    surface: '#FFFFFF',
+    onSurface: '#000000',
+    surfaceVariant: '#E9E9EE',
+    onSurfaceVariant: 'rgba(60, 60, 67, 0.6)',
+    surfaceContainerLowest: '#FFFFFF',
+    surfaceContainerLow: '#FFFFFF',
+    surfaceContainer: '#E9E9EE',
+    surfaceContainerHigh: '#DCDCE2',
+    surfaceContainerHighest: '#C7C7CC',
+    outline: 'rgba(60, 60, 67, 0.29)',
+    outlineVariant: 'rgba(60, 60, 67, 0.14)',
   }
 };
 
 export const darkTheme = {
   colors: {
-    primary: '#5a7d6f',
-    primaryDark: '#4a6d5f',
+    primary: '#0A84FF',
+    primaryDark: '#0060DF',
     onPrimary: '#ffffff',
-    primaryContainer: '#2c4238',
-    onPrimaryContainer: '#e6f0eb',
-    secondary: '#34d399',
-    onSecondary: '#064e3b',
-    secondaryContainer: '#065f46',
-    onSecondaryContainer: '#d1fae5',
-    tertiary: '#d4183d',
+    primaryContainer: '#12365E',
+    onPrimaryContainer: '#B9D9FF',
+    secondary: '#30D158',
+    onSecondary: '#ffffff',
+    secondaryContainer: '#14401F',
+    onSecondaryContainer: '#A9E8B8',
+    tertiary: '#FF453A',
     onTertiary: '#ffffff',
-    tertiaryContainer: '#991b1b',
-    onTertiaryContainer: '#fce8ec',
-    error: '#d4183d',
+    tertiaryContainer: '#4A1712',
+    onTertiaryContainer: '#FFC9C4',
+    error: '#FF453A',
     onError: '#ffffff',
-    errorContainer: '#991b1b',
-    onErrorContainer: '#fce8ec',
-    background: '#252525',
+    errorContainer: '#4A1712',
+    onErrorContainer: '#FFC9C4',
+    background: '#000000',
     onBackground: '#ffffff',
-    surface: '#252525',
+    surface: '#1C1C1E',
     onSurface: '#ffffff',
-    surfaceVariant: '#383838',
-    onSurfaceVariant: '#a0a0a0',
-    surfaceContainerLowest: '#1a1a1a',
-    surfaceContainerLow: '#202020',
-    surfaceContainer: '#2a2a2a',
-    surfaceContainerHigh: '#303030',
-    surfaceContainerHighest: '#383838',
-    outline: 'rgba(255, 255, 255, 0.1)',
-    outlineVariant: 'rgba(255, 255, 255, 0.05)',
+    surfaceVariant: '#2C2C2E',
+    onSurfaceVariant: 'rgba(235, 235, 245, 0.6)',
+    surfaceContainerLowest: '#1C1C1E',
+    surfaceContainerLow: '#1C1C1E',
+    surfaceContainer: '#2C2C2E',
+    surfaceContainerHigh: '#3A3A3C',
+    surfaceContainerHighest: '#48484A',
+    outline: 'rgba(84, 84, 88, 0.65)',
+    outlineVariant: 'rgba(84, 84, 88, 0.4)',
   }
 };
 
 export const typography = {
   displayMetric: { fontSize: 48, fontWeight: '700', lineHeight: 56, letterSpacing: -1 },
-  headlineLg: { fontSize: 32, fontWeight: '600', lineHeight: 40 },
-  headlineLgMobile: { fontSize: 24, fontWeight: '600', lineHeight: 32 },
-  titleMd: { fontSize: 18, fontWeight: '600', lineHeight: 24 },
-  bodyMd: { fontSize: 16, fontWeight: '400', lineHeight: 24 },
-  labelSm: { fontSize: 12, fontWeight: '500', lineHeight: 16, letterSpacing: 0.5 },
+  headlineLg: { fontSize: 34, fontWeight: '700', lineHeight: 41, letterSpacing: -0.4 },
+  headlineLgMobile: { fontSize: 28, fontWeight: '700', lineHeight: 34, letterSpacing: -0.3 },
+  titleMd: { fontSize: 17, fontWeight: '600', lineHeight: 22 },
+  bodyMd: { fontSize: 17, fontWeight: '400', lineHeight: 22 },
+  labelSm: { fontSize: 13, fontWeight: '500', lineHeight: 18 },
 };
 
 export const spacing = {
@@ -90,9 +94,9 @@ export const spacing = {
 };
 
 export const shape = {
-  sm: 4,
-  md: 8,
-  lg: 12,
-  xl: 16,
+  sm: 8,
+  md: 12,
+  lg: 20,
+  xl: 26,
   full: 9999,
 };

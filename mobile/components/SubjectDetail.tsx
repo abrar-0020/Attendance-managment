@@ -5,6 +5,7 @@ import { Text } from '@/components/Text';
 import { MaterialIcons } from '@expo/vector-icons';
 import { storage } from '../services/storage';
 import { useThemeContext } from '../context/ThemeContext';
+import { AttendanceRing, StatusMark } from './AppleUI';
 
 export default function SubjectDetail({ stat, onClose }: { stat: any, onClose: () => void }) {
   const { theme, isDark, toggleTheme } = useThemeContext();
@@ -35,107 +36,103 @@ export default function SubjectDetail({ stat, onClose }: { stat: any, onClose: (
     setHistory(subjectRecords);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'present': return theme.colors.secondary;
-      case 'absent': return theme.colors.error;
-      case 'excused': return theme.colors.outline;
-      default: return theme.colors.outlineVariant;
-    }
-  };
-
   const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  const attendNext = stat.total >= 0 ? Math.round(((stat.attended + 1) / (stat.total + 1)) * 100) : 0;
+  const missNext = stat.total >= 0 ? Math.round((stat.attended / (stat.total + 1)) * 100) : 0;
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.iconBtn} onPress={onClose}>
-          <MaterialIcons name="arrow-back" size={24} color={theme.colors.onSurface} />
+          <MaterialIcons name="chevron-left" size={28} color={theme.colors.onSurface} />
         </TouchableOpacity>
-        <Text style={styles.appTitle}>AttendMe</Text>
-        <View style={{ width: 48 }} /> 
+        <View style={{ width: 44 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Subject Header */}
-        <View style={styles.section}>
-          <View style={styles.subjectIndicator} />
-          <Text style={styles.subjectTitle}>
-            {stat.subjectName && stat.subjectName !== stat.subject ? (
-              <Text>
-                <Text style={styles.subjectCode}>{stat.subject}{'\n'}</Text>
-                {stat.subjectName}
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <Text style={styles.subjectTitle}>
+          {stat.subjectName && stat.subjectName !== stat.subject ? stat.subjectName : (stat.name || stat.subject)}
+        </Text>
+        <Text style={styles.subjectMeta}>
+          {stat.subject}{room ? ` · Room ${room}` : ''}
+        </Text>
+
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryRow}>
+            <AttendanceRing percentage={stat.percentage} />
+            <View style={styles.summaryCopy}>
+              <Text style={styles.summaryTitle}>{stat.percentage >= threshold ? 'On Track' : 'Below Target'}</Text>
+              <Text style={styles.summaryText}>
+                {stat.total === 0
+                  ? 'No records yet for this subject.'
+                  : stat.percentage >= threshold
+                    ? <>You can miss <Text style={styles.summaryStrong}>{stat.buffer} more class{stat.buffer !== 1 ? 'es' : ''}</Text> and stay above {threshold}%.</>
+                    : <>Your target is <Text style={styles.summaryStrong}>{threshold}%</Text>. Attend the next {stat.needed} class{stat.needed !== 1 ? 'es' : ''} to reach it.</>}
               </Text>
-            ) : (
-              stat.subject
-            )}
-          </Text>
-          <Text style={styles.subjectMeta}>{room ? `Room ${room}` : 'No room assigned'}</Text>
-
+            </View>
+          </View>
           <View style={styles.statsRow}>
-            <View style={styles.statBox}>
-              <Text style={styles.statLabel}>Attended</Text>
+            <View style={styles.stat}>
               <Text style={styles.statValue}>{stat.attended}</Text>
+              <Text style={styles.statLabel}>Attended</Text>
             </View>
-            <View style={styles.statBox}>
-              <Text style={styles.statLabel}>Missed</Text>
+            <View style={styles.stat}>
               <Text style={styles.statValue}>{stat.total - stat.attended}</Text>
+              <Text style={styles.statLabel}>Missed</Text>
             </View>
-            <View style={[styles.statBox, { alignItems: 'flex-end' }]}>
-              <Text style={styles.statLabel}>Total</Text>
-              <Text style={[styles.statValue, { color: theme.colors.primary }]}>{stat.percentage}%</Text>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{stat.total}</Text>
+              <Text style={styles.statLabel}>Total Classes</Text>
             </View>
           </View>
         </View>
 
-        {/* Insights Pill */}
-        <View style={styles.section}>
-          {stat.total > 0 && stat.percentage >= threshold && (
-            <View style={[styles.insightPill, styles.insightInfo]}>
-              <MaterialIcons name="trending-up" size={20} color={theme.colors.secondary} />
-              <Text style={styles.insightText}>Can miss {stat.buffer} class{stat.buffer !== 1 ? 'es' : ''} safely</Text>
+        {stat.total > 0 && stat.percentage < threshold && (
+          <View style={styles.alertCard}>
+            <MaterialIcons name="warning" size={26} color="#FF9F0A" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.alertTitle}>Attend {stat.needed} class{stat.needed !== 1 ? 'es' : ''} to reach {threshold}%</Text>
+              <Text style={styles.alertText}>Missing the next class drops you to {missNext}%.</Text>
             </View>
-          )}
-          {stat.total > 0 && stat.percentage < threshold && (
-            <View style={[styles.insightPill, styles.insightWarn]}>
-              <MaterialIcons name="trending-up" size={20} color={theme.colors.error} />
-              <Text style={styles.insightText}>Attend {stat.needed} class{stat.needed !== 1 ? 'es' : ''} to reach {threshold}%</Text>
-            </View>
-          )}
-          {stat.total === 0 && (
-            <View style={[styles.insightPill, styles.insightNeutral]}>
-              <MaterialIcons name="info" size={20} color={theme.colors.outline} />
-              <Text style={styles.insightText}>No records yet</Text>
-            </View>
-          )}
+          </View>
+        )}
+
+        <Text style={styles.sectionTitle}>What If?</Text>
+        <View style={styles.whatRow}>
+          <View style={styles.whatCard}>
+            <Text style={[styles.whatValue, { color: theme.colors.secondary }]}>{attendNext}%</Text>
+            <Text style={styles.whatLabel}>If you attend the next class</Text>
+          </View>
+          <View style={styles.whatCard}>
+            <Text style={[styles.whatValue, { color: theme.colors.error }]}>{missNext}%</Text>
+            <Text style={styles.whatLabel}>If you miss the next class</Text>
+          </View>
         </View>
 
-        {/* History */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent History</Text>
-          <View style={styles.historyList}>
-            {history.length > 0 ? (
-              history.map((record, idx) => {
-                const dateObj = new Date(record.date);
-                const dayStr = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
-                const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                return (
-                  <View key={idx} style={styles.historyItem}>
-                    <View style={styles.historyLeft}>
-                      <Text style={styles.historyDate}>{dateStr}</Text>
-                      <Text style={styles.historyMeta}>{dayStr} · Hour {record.hour}</Text>
-                    </View>
-                    <View style={styles.historyRight}>
-                      <View style={[styles.statusDot, { backgroundColor: getStatusColor(record.status) }]} />
-                      <Text style={styles.statusText}>{capitalize(record.status)}</Text>
-                    </View>
+        <Text style={styles.sectionTitle}>Recent History</Text>
+        <View style={styles.historyList}>
+          {history.length > 0 ? (
+            history.map((record, idx) => {
+              const dateObj = new Date(record.date);
+              const dayStr = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+              const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+              return (
+                <View key={idx} style={[styles.historyItem, idx > 0 && styles.historyItemBorder]}>
+                  <View style={styles.historyLeft}>
+                    <Text style={styles.historyDate}>{dayStr}, {dateStr}</Text>
+                    <Text style={styles.historyMeta}>Hour {record.hour}</Text>
                   </View>
-                );
-              })
-            ) : (
-              <Text style={styles.emptyText}>No attendance history available.</Text>
-            )}
-          </View>
+                  <View style={styles.historyRight}>
+                    <StatusMark status={record.status} />
+                    <Text style={styles.statusText}>{capitalize(record.status)}</Text>
+                  </View>
+                </View>
+              );
+            })
+          ) : (
+            <Text style={styles.emptyText}>No attendance history available.</Text>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -143,152 +140,47 @@ export default function SubjectDetail({ stat, onClose }: { stat: any, onClose: (
 }
 
 const makeStyles = (theme: any) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
+  container: { flex: 1, backgroundColor: theme.colors.background },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.surfaceContainer,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   iconBtn: {
-    padding: 12,
+    width: 44, height: 44, borderRadius: 22,
+    backgroundColor: theme.colors.surfaceVariant,
+    alignItems: 'center', justifyContent: 'center',
   },
-  appTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: theme.colors.primary,
-  },
-  scrollContent: {
-    padding: 24,
-  },
-  section: {
-    marginBottom: 32,
-  },
-  subjectIndicator: {
-    width: 48,
-    height: 4,
-    backgroundColor: theme.colors.primary,
-    borderRadius: 2,
-    marginBottom: 16,
-  },
-  subjectTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: theme.colors.onSurface,
-    lineHeight: 36,
-  },
-  subjectCode: {
-    fontSize: 14,
-    color: theme.colors.primary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  subjectMeta: {
-    fontSize: 14,
-    color: theme.colors.onSurfaceVariant,
-    marginTop: 8,
-    marginBottom: 24,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: theme.colors.surfaceContainerLowest,
-    padding: 16,
-    borderRadius: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  statBox: {
-    flex: 1,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
-    marginBottom: 4,
-  },
-  statValue: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: theme.colors.onSurface,
-  },
-  insightPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    borderRadius: 12,
-    gap: 12,
-  },
-  insightInfo: {
-    backgroundColor: theme.colors.secondaryContainer,
-  },
-  insightWarn: {
-    backgroundColor: theme.colors.errorContainer,
-  },
-  insightNeutral: {
-    backgroundColor: theme.colors.surfaceContainer,
-  },
-  insightText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: theme.colors.onSurface,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: theme.colors.onSurface,
-    marginBottom: 16,
-  },
-  historyList: {
-    backgroundColor: theme.colors.surfaceContainerLowest,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  historyItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.surfaceContainer,
-  },
-  historyLeft: {},
-  historyDate: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: theme.colors.onSurface,
-  },
-  historyMeta: {
-    fontSize: 12,
-    color: theme.colors.onSurfaceVariant,
-    marginTop: 4,
-  },
-  historyRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  statusDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  statusText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: theme.colors.onSurface,
-  },
-  emptyText: {
-    padding: 24,
-    textAlign: 'center',
-    color: theme.colors.onSurfaceVariant,
-  }
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 40 },
+  subjectTitle: { fontSize: 30, fontWeight: '700', letterSpacing: -0.4, lineHeight: 36, color: theme.colors.onSurface, marginTop: 8 },
+  subjectMeta: { fontSize: 15, fontWeight: '500', color: theme.colors.onSurfaceVariant, marginTop: 6 },
+  summaryCard: { backgroundColor: theme.colors.surface, borderRadius: 26, padding: 20, marginTop: 18 },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  summaryCopy: { flex: 1 },
+  summaryTitle: { fontSize: 17, fontWeight: '600', color: theme.colors.onSurface },
+  summaryText: { fontSize: 15, lineHeight: 21, color: theme.colors.onSurfaceVariant, marginTop: 5 },
+  summaryStrong: { fontWeight: '600', color: theme.colors.onSurface },
+  statsRow: { flexDirection: 'row', marginTop: 18, paddingTop: 15, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.outline },
+  stat: { flex: 1 },
+  statValue: { fontSize: 20, fontWeight: '600', color: theme.colors.onSurface },
+  statLabel: { fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 1 },
+  alertCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(255,159,10,0.16)', borderRadius: 20, padding: 16, marginTop: 16 },
+  alertTitle: { fontSize: 16, fontWeight: '600', color: theme.colors.onSurface },
+  alertText: { fontSize: 14, color: theme.colors.onSurfaceVariant, marginTop: 2 },
+  sectionTitle: { fontSize: 20, fontWeight: '700', letterSpacing: -0.3, color: theme.colors.onSurface, marginTop: 26, marginBottom: 10 },
+  whatRow: { flexDirection: 'row', gap: 12 },
+  whatCard: { flex: 1, backgroundColor: theme.colors.surface, borderRadius: 26, padding: 16 },
+  whatValue: { fontSize: 26, fontWeight: '700' },
+  whatLabel: { fontSize: 13, lineHeight: 18, color: theme.colors.onSurfaceVariant, marginTop: 2 },
+  historyList: { backgroundColor: theme.colors.surface, borderRadius: 26, overflow: 'hidden' },
+  historyItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, minHeight: 60 },
+  historyItemBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.outline, marginLeft: 16 },
+  historyLeft: { flex: 1 },
+  historyDate: { fontSize: 16, color: theme.colors.onSurface },
+  historyMeta: { fontSize: 14, color: theme.colors.onSurfaceVariant, marginTop: 1 },
+  historyRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  statusText: { fontSize: 15, color: theme.colors.onSurfaceVariant },
+  emptyText: { padding: 24, textAlign: 'center', color: theme.colors.onSurfaceVariant, fontSize: 15 },
 });

@@ -3,20 +3,13 @@ import { View, StyleSheet, TouchableOpacity, LayoutAnimation } from 'react-nativ
 import { Text } from '@/components/Text';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useThemeContext } from '../context/ThemeContext';
-import { LinearGradient } from '@/components/LinearGradient';
+import { StatusMark, tileColor } from './AppleUI';
 
 const STATUS_LABELS: any = {
   present: 'Present',
   absent: 'Absent',
   unmarked: 'Unmarked',
   cancelled: 'Cancelled',
-};
-
-const STATUS_COLORS: any = {
-  present: '#86efac', // light green
-  absent: '#fca5a5', // light red
-  unmarked: 'rgba(255,255,255,0.8)',
-  cancelled: '#fca5a5',
 };
 
 export default function ClassCard({ cls, status, onUpdateStatus }: any) {
@@ -34,62 +27,29 @@ export default function ClassCard({ cls, status, onUpdateStatus }: any) {
   };
 
   const isCancelled = status === 'cancelled';
-  const statusColor = STATUS_COLORS[status] || 'white';
-  
   const styles = makeStyles(theme);
 
   return (
     <View style={[styles.cardContainer, isCancelled && styles.cardCancelled]}>
-      <TouchableOpacity activeOpacity={0.9} onPress={toggleMenu}>
-        <LinearGradient
-          colors={[theme.colors.primary, theme.colors.primaryDark]}
-          style={styles.cardGradient}
-        >
-          {/* Left Column */}
-          <View style={styles.leftCol}>
-            <View style={styles.leftBox}>
-              <Text style={styles.leftBoxBig}>{String(cls.hour).padStart(2, '0')}</Text>
-              <Text style={styles.leftBoxSmall}>Hour</Text>
-            </View>
-            <View style={styles.roomRow}>
-              <MaterialIcons name="meeting-room" size={12} color="rgba(255,255,255,0.7)" />
-              <Text style={[styles.roomText, isCancelled && styles.textLineThrough]} numberOfLines={1}>
-                {cls.room || 'TBA'}
-              </Text>
-            </View>
-          </View>
-          
-          {/* Right Content */}
-          <View style={styles.rightContent}>
-            <Text style={[styles.subjectName, isCancelled && styles.textLineThrough]} numberOfLines={2}>
-              {cls.subjectName || cls.subject}
-            </Text>
-            
-            <View style={styles.statsRow}>
-              <View style={styles.statCol}>
-                <Text style={styles.statLabel}>Start</Text>
-                <Text style={[styles.statValue, isCancelled && styles.textLineThrough]}>
-                  {cls.starttime || '-'}
-                </Text>
-              </View>
-              <View style={styles.statCol}>
-                <Text style={styles.statLabel}>End</Text>
-                <Text style={[styles.statValue, isCancelled && styles.textLineThrough]}>
-                  {cls.endtime || '-'}
-                </Text>
-              </View>
-              <View style={styles.statCol}>
-                <Text style={styles.statLabel}>Status</Text>
-                <Text style={[styles.statValue, { color: statusColor }]}>
-                  {STATUS_LABELS[status]}
-                </Text>
-              </View>
-            </View>
-          </View>
-        </LinearGradient>
+      <TouchableOpacity activeOpacity={0.85} onPress={toggleMenu} style={styles.cardRow}>
+        <View style={[styles.tile, { backgroundColor: tileColor(cls.subject || '') }]}>
+          <Text style={styles.tileBig}>{String(cls.hour).padStart(2, '0')}</Text>
+          <Text style={styles.tileSmall}>Hour</Text>
+        </View>
+        <View style={styles.rightContent}>
+          <Text style={[styles.subjectName, isCancelled && styles.textLineThrough]} numberOfLines={1}>
+            {cls.subjectName || cls.subject}
+          </Text>
+          <Text style={[styles.meta, isCancelled && styles.textLineThrough]} numberOfLines={1}>
+            {cls.starttime || '-'} – {cls.endtime || '-'} · Room {cls.room || 'TBA'}
+          </Text>
+        </View>
+        <View style={styles.statusCol}>
+          <StatusMark status={status} />
+          <Text style={styles.statusText}>{STATUS_LABELS[status]}</Text>
+        </View>
       </TouchableOpacity>
 
-      {/* Action Menu (Expands downwards) */}
       {showMenu && (
         <View style={styles.menuArea}>
           <View style={styles.menuButtons}>
@@ -97,17 +57,14 @@ export default function ClassCard({ cls, status, onUpdateStatus }: any) {
               <MaterialIcons name="check" size={20} color={theme.colors.secondary} />
               <Text style={[styles.menuOptionText, { color: theme.colors.secondary }]}>Present</Text>
             </TouchableOpacity>
-            
             <TouchableOpacity style={styles.menuOption} onPress={() => handleUpdate('absent')}>
               <MaterialIcons name="close" size={20} color={theme.colors.error} />
               <Text style={[styles.menuOptionText, { color: theme.colors.error }]}>Absent</Text>
             </TouchableOpacity>
-            
             <TouchableOpacity style={styles.menuOption} onPress={() => handleUpdate('unmarked')}>
               <MaterialIcons name="undo" size={20} color={theme.colors.onSurfaceVariant} />
               <Text style={[styles.menuOptionText, { color: theme.colors.onSurfaceVariant }]}>Reset</Text>
             </TouchableOpacity>
-            
             <TouchableOpacity style={styles.menuOption} onPress={() => handleUpdate('cancelled')}>
               <MaterialIcons name="block" size={20} color={theme.colors.error} />
               <Text style={[styles.menuOptionText, { color: theme.colors.error }]}>Cancel Class</Text>
@@ -120,103 +77,20 @@ export default function ClassCard({ cls, status, onUpdateStatus }: any) {
 }
 
 const makeStyles = (theme: any) => StyleSheet.create({
-  cardContainer: {
-    marginBottom: 12,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  cardCancelled: {
-    opacity: 0.6,
-  },
-  cardGradient: {
-    flexDirection: 'row',
-    padding: 16,
-    alignItems: 'center',
-  },
-  leftCol: {
-    alignItems: 'center',
-    marginRight: 16,
-    width: 60,
-  },
-  leftBox: {
-    width: 60,
-    height: 60,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  leftBoxBig: {
-    fontSize: 22,
-    fontFamily: 'Manrope-Bold',
-    color: 'white',
-    marginBottom: -4,
-  },
-  leftBoxSmall: {
-    fontSize: 11,
-    fontFamily: 'Manrope-Medium',
-    color: 'rgba(255,255,255,0.8)',
-  },
-  roomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 6,
-    gap: 4,
-  },
-  roomText: {
-    fontSize: 11,
-    fontFamily: 'Manrope-Medium',
-    color: 'rgba(255,255,255,0.8)',
-  },
-  rightContent: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  subjectName: {
-    fontSize: 16,
-    fontFamily: 'Manrope-Bold',
-    color: 'white',
-    marginBottom: 10,
-    lineHeight: 22,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  statCol: {
-    flex: 1,
-  },
-  statLabel: {
-    fontSize: 11,
-    fontFamily: 'Manrope-Regular',
-    color: 'rgba(255,255,255,0.7)',
-    marginBottom: 2,
-  },
-  statValue: {
-    fontSize: 13,
-    fontFamily: 'Manrope-Medium',
-    color: 'white',
-  },
-  textLineThrough: {
-    textDecorationLine: 'line-through',
-    color: 'rgba(255,255,255,0.6)',
-  },
-  menuArea: {
-    backgroundColor: theme.colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.surfaceContainerHighest,
-  },
-  menuButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: 16,
-  },
-  menuOption: {
-    alignItems: 'center',
-    gap: 4,
-  },
-  menuOptionText: {
-    fontSize: 12,
-    fontFamily: 'Manrope-Medium',
-  },
+  cardContainer: { marginBottom: 12, borderRadius: 26, overflow: 'hidden', backgroundColor: theme.colors.surface },
+  cardCancelled: { opacity: 0.6 },
+  cardRow: { flexDirection: 'row', padding: 16, alignItems: 'center', gap: 14 },
+  tile: { width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tileBig: { fontSize: 19, fontWeight: '700', color: '#fff', lineHeight: 21 },
+  tileSmall: { fontSize: 11, fontWeight: '500', color: 'rgba(255,255,255,0.85)' },
+  rightContent: { flex: 1 },
+  subjectName: { fontSize: 16, color: theme.colors.onSurface },
+  meta: { fontSize: 14, color: theme.colors.onSurfaceVariant, marginTop: 1 },
+  statusCol: { alignItems: 'center', gap: 3 },
+  statusText: { fontSize: 11, fontWeight: '500', color: theme.colors.onSurfaceVariant },
+  textLineThrough: { textDecorationLine: 'line-through', color: theme.colors.onSurfaceVariant },
+  menuArea: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.outline },
+  menuButtons: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 },
+  menuOption: { alignItems: 'center', gap: 4 },
+  menuOptionText: { fontSize: 12, fontWeight: '500' },
 });

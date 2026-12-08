@@ -55,7 +55,7 @@ export default function AboutApp() {
 const makeStyles = (theme: any, isDark: boolean) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: isDark ? theme.colors.background : '#FAFAFA',
+    backgroundColor: theme.colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -98,7 +98,7 @@ const makeStyles = (theme: any, isDark: boolean) => StyleSheet.create({
   versionText: {
     fontSize: 14,
     fontFamily: 'Manrope-Medium',
-    color: '#6B7280',
+    color: theme.colors.onSurfaceVariant,
   },
   section: {
     marginBottom: 32,
@@ -106,7 +106,7 @@ const makeStyles = (theme: any, isDark: boolean) => StyleSheet.create({
     padding: 20,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: isDark ? theme.colors.outlineVariant : '#F3F4F6',
+    borderColor: theme.colors.outlineVariant,
   },
   paragraph: {
     fontSize: 14,
@@ -128,6 +128,6 @@ const makeStyles = (theme: any, isDark: boolean) => StyleSheet.create({
   footerTextSmall: {
     fontSize: 12,
     fontFamily: 'Manrope-Regular',
-    color: '#9CA3AF',
+    color: theme.colors.onSurfaceVariant,
   }
 });

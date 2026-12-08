@@ -8,7 +8,7 @@ import { storage } from '../../services/storage';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useThemeContext } from '../../context/ThemeContext';
 import { AnimatedFadeIn } from '../../components/AnimatedFadeIn';
-import { LinearGradient } from '@/components/LinearGradient';
+import { Chevron } from '../../components/AppleUI';
 
 export default function SettingsView() {
   const router = useRouter();
@@ -53,40 +53,28 @@ export default function SettingsView() {
     );
   };
 
-  const iconColor = isDark ? 'rgba(255,255,255,0.7)' : '#4b5563';
-  const chevronColor = isDark ? 'rgba(255,255,255,0.3)' : '#9ca3af';
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         
       <AnimatedFadeIn delay={0}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <MaterialIcons name="arrow-back-ios" size={18} color={theme.colors.onSurface} style={{ marginLeft: 6 }} />
-          </TouchableOpacity>
-          <Text style={styles.pageTitle}>Settings</Text>
-          <View style={{ width: 40 }} />
-        </View>
+        <Text style={styles.pageKicker}>AttendMe</Text>
+        <Text style={styles.pageTitle}>Settings</Text>
       </AnimatedFadeIn>
         
       <AnimatedFadeIn delay={50}>
-        <LinearGradient
-          colors={['#5c8072', '#517466']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.profileHero}
-        >
+        <View style={styles.profileHero}>
           <View style={styles.profileRow}>
             <View style={styles.avatar}>
-              <MaterialIcons name="person-outline" size={26} color="white" />
+              <Text style={styles.avatarText}>{(profile.name || 'S').charAt(0).toUpperCase()}</Text>
             </View>
             <View style={styles.profileInfo}>
               <Text style={styles.profileName}>{profile.name || 'Student'}</Text>
             </View>
-            <MaterialIcons name="chevron-right" size={22} color="white" />
+            <Chevron />
           </View>
-        </LinearGradient>
+        </View>
       </AnimatedFadeIn>
 
       <AnimatedFadeIn delay={100}>
@@ -95,44 +83,44 @@ export default function SettingsView() {
           
           <View style={styles.cardGroup}>
             <TouchableOpacity style={styles.settingRow} onPress={() => { haptics.selection(); router.push('/settings-modals/linways-sync'); }}>
-              <View style={styles.iconBox}>
-                <MaterialIcons name="sync" size={20} color={iconColor} />
+              <View style={[styles.iconBox, { backgroundColor: '#0A84FF' }]}>
+                <MaterialIcons name="sync" size={18} color="#fff" />
               </View>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>Linways Auto-Sync</Text>
               </View>
-              <MaterialIcons name="chevron-right" size={20} color={chevronColor} />
+              <Chevron />
             </TouchableOpacity>
             
             <View style={styles.divider} />
 
             <TouchableOpacity style={styles.settingRow} onPress={() => { haptics.selection(); router.push('/settings-modals/manage-classes'); }}>
-              <View style={styles.iconBox}>
-                <MaterialIcons name="class" size={20} color={iconColor} />
+              <View style={[styles.iconBox, { backgroundColor: '#BF5AF2' }]}>
+                <MaterialIcons name="class" size={18} color="#fff" />
               </View>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>Manage Timetable</Text>
               </View>
-              <MaterialIcons name="chevron-right" size={20} color={chevronColor} />
+              <Chevron />
             </TouchableOpacity>
 
             <View style={styles.divider} />
 
             <TouchableOpacity style={styles.settingRow} onPress={() => { haptics.selection(); router.push('/settings-modals/privacy-policy'); }}>
-              <View style={styles.iconBox}>
-                <MaterialIcons name="lock-outline" size={20} color={iconColor} />
+              <View style={[styles.iconBox, { backgroundColor: '#636366' }]}>
+                <MaterialIcons name="lock-outline" size={18} color="#fff" />
               </View>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>Privacy & Security</Text>
               </View>
-              <MaterialIcons name="chevron-right" size={20} color={chevronColor} />
+              <Chevron />
             </TouchableOpacity>
 
             <View style={styles.divider} />
 
             <View style={styles.settingRow}>
-              <View style={styles.iconBox}>
-                <MaterialIcons name="notifications-none" size={20} color={iconColor} />
+              <View style={[styles.iconBox, { backgroundColor: '#FF453A' }]}>
+                <MaterialIcons name="notifications-none" size={18} color="#fff" />
               </View>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>Notifications</Text>
@@ -140,7 +128,7 @@ export default function SettingsView() {
               <Switch 
                 value={notifPrefs.notifications}
                 onValueChange={(v) => setNotifPrefs({notifications: v})}
-                trackColor={{ true: '#5a7d6f', false: isDark ? theme.colors.surfaceContainerHighest : '#e5e7eb' }}
+                trackColor={{ true: theme.colors.secondary, false: isDark ? theme.colors.surfaceContainerHighest : '#e5e7eb' }}
                 thumbColor="white"
                 style={{ transform: [{ scaleX: 0.9 }, { scaleY: 0.9 }] }}
               />
@@ -155,8 +143,8 @@ export default function SettingsView() {
           <View style={styles.cardGroup}>
             
             <View style={styles.settingRow}>
-              <View style={styles.iconBox}>
-                <MaterialIcons name="dark-mode" size={20} color={iconColor} />
+              <View style={[styles.iconBox, { backgroundColor: '#5E5CE6' }]}>
+                <MaterialIcons name="dark-mode" size={18} color="#fff" />
               </View>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>Dark Mode</Text>
@@ -164,7 +152,7 @@ export default function SettingsView() {
               <Switch 
                 value={isDark}
                 onValueChange={handleToggleTheme}
-                trackColor={{ true: '#5a7d6f', false: isDark ? theme.colors.surfaceContainerHighest : '#e5e7eb' }}
+                trackColor={{ true: theme.colors.secondary, false: isDark ? theme.colors.surfaceContainerHighest : '#e5e7eb' }}
                 thumbColor="white"
                 style={{ transform: [{ scaleX: 0.9 }, { scaleY: 0.9 }] }}
               />
@@ -180,22 +168,22 @@ export default function SettingsView() {
           <View style={styles.cardGroup}>
             
             <TouchableOpacity style={styles.settingRow} onPress={() => { haptics.selection(); router.push('/settings-modals/about-app'); }}>
-              <View style={styles.iconBox}>
-                <MaterialIcons name="info-outline" size={20} color={iconColor} />
+              <View style={[styles.iconBox, { backgroundColor: '#8E8E93' }]}>
+                <MaterialIcons name="info-outline" size={18} color="#fff" />
               </View>
               <View style={styles.settingText}>
                 <Text style={styles.settingTitle}>About App</Text>
                 <Text style={styles.settingDesc}>Version 2.0.0</Text>
               </View>
-              <MaterialIcons name="chevron-right" size={20} color={chevronColor} />
+              <Chevron />
             </TouchableOpacity>
           </View>
         </View>
 
-        <TouchableOpacity style={styles.logoutBtn} onPress={clearAllData}>
-          <MaterialIcons name="logout" size={20} color="#dc2626" />
-          <Text style={styles.logoutBtnText}>Logout</Text>
+        <TouchableOpacity style={styles.logoutBtn} onPress={clearAllData} activeOpacity={0.85}>
+          <Text style={styles.logoutBtnText}>Log Out</Text>
         </TouchableOpacity>
+        <Text style={styles.versionText}>AttendMe 2.1.1</Text>
       </AnimatedFadeIn>
 
       </ScrollView>
@@ -204,50 +192,41 @@ export default function SettingsView() {
 }
 
 const makeStyles = (theme: any, isDark: boolean) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: isDark ? theme.colors.background : '#FAFAFA' },
-  scrollContent: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 100 },
-  
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 },
-  backBtn: { padding: 8, width: 40 },
-  pageTitle: { fontSize: 18, fontFamily: 'Manrope-SemiBold', color: theme.colors.onSurface },
-  
+  container: { flex: 1, backgroundColor: theme.colors.background },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 120 },
+  pageKicker: { fontSize: 15, fontWeight: '500', color: theme.colors.onSurfaceVariant },
+  pageTitle: { fontSize: 34, fontWeight: '700', letterSpacing: -0.4, color: theme.colors.onSurface, marginTop: 2 },
   profileHero: {
-    borderRadius: 20,
+    backgroundColor: theme.colors.surface,
+    borderRadius: 26,
     padding: 16,
-    marginBottom: 32,
+    marginTop: 18,
+    marginBottom: 8,
   },
   profileRow: { flexDirection: 'row', alignItems: 'center' },
   avatar: {
-    width: 52, height: 52, borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    width: 58, height: 58, borderRadius: 29,
+    backgroundColor: '#5E5CE6',
     justifyContent: 'center', alignItems: 'center',
-    marginRight: 16,
+    marginRight: 14,
   },
+  avatarText: { fontSize: 24, fontWeight: '600', color: '#fff' },
   profileInfo: { flex: 1 },
-  profileName: { fontSize: 16, fontFamily: 'Manrope-SemiBold', color: 'white', marginBottom: 2 },
-  profileRole: { fontSize: 12, fontFamily: 'Manrope-Medium', color: 'rgba(255,255,255,0.9)' },
-  profileId: { fontSize: 11, fontFamily: 'Manrope-Regular', color: 'rgba(255,255,255,0.7)', marginTop: 2 },
-  
-  settingsGroup: {
-    marginBottom: 28,
-  },
-  sectionTitle: { fontSize: 12, fontFamily: 'Manrope-SemiBold', color: '#6B7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 12, marginLeft: 8 },
-  
+  profileName: { fontSize: 20, fontWeight: '600', color: theme.colors.onSurface },
+  settingsGroup: { marginTop: 24 },
+  sectionTitle: { fontSize: 13, fontWeight: '500', color: theme.colors.onSurfaceVariant, textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 8, marginLeft: 16 },
   cardGroup: {
     backgroundColor: theme.colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: isDark ? theme.colors.outlineVariant : '#F3F4F6',
+    borderRadius: 26,
     overflow: 'hidden',
   },
-  divider: { height: 1, backgroundColor: isDark ? theme.colors.outlineVariant : '#F3F4F6', marginLeft: 64 },
-  
-  settingRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, paddingHorizontal: 16 },
-  iconBox: { width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center', backgroundColor: isDark ? theme.colors.surfaceContainerHighest : '#F9FAFB' },
-  settingText: { flex: 1, marginLeft: 16, marginRight: 12 },
-  settingTitle: { fontSize: 14, fontFamily: 'Manrope-Medium', color: theme.colors.onSurface },
-  settingDesc: { fontSize: 12, fontFamily: 'Manrope-Regular', color: '#6B7280', marginTop: 2 },
-  
-  logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: isDark ? 'rgba(220, 38, 38, 0.1)' : '#FEF2F2', paddingVertical: 16, borderRadius: 16, marginTop: 8 },
-  logoutBtnText: { color: '#dc2626', fontSize: 15, fontFamily: 'Manrope-SemiBold' },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.outline, marginLeft: 76 },
+  settingRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, minHeight: 56 },
+  iconBox: { width: 30, height: 30, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
+  settingText: { flex: 1, marginLeft: 14, marginRight: 12 },
+  settingTitle: { fontSize: 16, color: theme.colors.onSurface },
+  settingDesc: { fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 1 },
+  logoutBtn: { alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surface, paddingVertical: 16, borderRadius: 26, marginTop: 24 },
+  logoutBtnText: { color: theme.colors.error, fontSize: 17 },
+  versionText: { textAlign: 'center', fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 18 },
 });

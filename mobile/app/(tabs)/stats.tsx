@@ -9,6 +9,7 @@ import { useFocusEffect } from 'expo-router';
 import { useThemeContext } from '../../context/ThemeContext';
 import SubjectDetail from '../../components/SubjectDetail';
 import { AnimatedFadeIn } from '../../components/AnimatedFadeIn';
+import { AttendanceRing, Chevron, tileColor } from '../../components/AppleUI';
 
 export default function AnalyticsView() {
   const { theme } = useThemeContext();
@@ -125,11 +126,12 @@ export default function AnalyticsView() {
   const FilterPill = ({ label }: { label: string }) => {
     const isActive = timeFilter === label;
     return (
-      <TouchableOpacity 
-        style={[styles.filterPill, isActive && { backgroundColor: theme.colors.primary, borderWidth: 0 }]}
+      <TouchableOpacity
+        style={[styles.filterPill, isActive && styles.filterPillActive]}
         onPress={() => setTimeFilter(label)}
+        activeOpacity={0.8}
       >
-        <Text style={[styles.filterPillText, isActive && { color: 'white' }]}>{label}</Text>
+        <Text style={[styles.filterPillText, isActive && styles.filterPillTextActive]}>{label}</Text>
       </TouchableOpacity>
     );
   };
@@ -137,11 +139,12 @@ export default function AnalyticsView() {
   const renderHeader = () => (
     <>
       <AnimatedFadeIn delay={0}>
+        <Text style={styles.pageKicker}>Subjects</Text>
         <Text style={styles.pageTitle}>Analytics</Text>
       </AnimatedFadeIn>
 
       <AnimatedFadeIn delay={50}>
-        <View style={styles.filterRow}>
+        <View style={styles.segmented}>
           <FilterPill label="This Year" />
           <FilterPill label="This Month" />
           <FilterPill label="Last Month" />
@@ -150,92 +153,66 @@ export default function AnalyticsView() {
       </AnimatedFadeIn>
 
       <AnimatedFadeIn delay={100}>
-        <View style={styles.cardsGrid}>
-          {/* Total Classes */}
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Text style={styles.cardLabel}>Total Classes</Text>
-              <MaterialIcons name="calendar-today" size={16} color={theme.colors.primary} />
-            </View>
-            <Text style={[styles.cardValue, { color: theme.colors.onSurface }]}>{stats.total}</Text>
-            <View style={[styles.chip, { backgroundColor: 'rgba(5, 150, 105, 0.15)' }]}>
-              <MaterialIcons name="trending-up" size={12} color="#059669" />
-              <Text style={[styles.chipText, { color: '#059669' }]}>{timeFilter}</Text>
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryRow}>
+            <AttendanceRing percentage={stats.percentage} />
+            <View style={styles.summaryCopy}>
+              <Text style={styles.summaryTitle}>{stats.percentage >= 75 ? 'On Track' : 'At Risk'}</Text>
+              <Text style={styles.summaryText}>{timeFilter} attendance across all subjects.</Text>
             </View>
           </View>
-
-          {/* Present */}
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Text style={styles.cardLabel}>Present</Text>
-              <MaterialIcons name="check-circle" size={16} color="#059669" />
+          <View style={styles.statsRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{stats.present}</Text>
+              <Text style={styles.statLabel}>Present</Text>
             </View>
-            <Text style={[styles.cardValue, { color: '#059669' }]}>{stats.present}</Text>
-            <View style={[styles.chip, { backgroundColor: 'rgba(5, 150, 105, 0.15)' }]}>
-              <MaterialIcons name="trending-up" size={12} color="#059669" />
-              <Text style={[styles.chipText, { color: '#059669' }]}>Classes attended</Text>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{stats.absent}</Text>
+              <Text style={styles.statLabel}>Absent</Text>
             </View>
-          </View>
-
-          {/* Absent */}
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Text style={styles.cardLabel}>Absent</Text>
-              <MaterialIcons name="cancel" size={16} color="#dc2626" />
-            </View>
-            <Text style={[styles.cardValue, { color: '#dc2626' }]}>{stats.absent}</Text>
-            <View style={[styles.chip, { backgroundColor: 'rgba(220, 38, 38, 0.15)' }]}>
-              <MaterialIcons name="trending-down" size={12} color="#dc2626" />
-              <Text style={[styles.chipText, { color: '#dc2626' }]}>Classes missed</Text>
-            </View>
-          </View>
-
-          {/* Att. Score */}
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Text style={styles.cardLabel}>Att. Score</Text>
-              <MaterialIcons name="timeline" size={16} color="#2563eb" />
-            </View>
-            <Text style={[styles.cardValue, { color: stats.percentage >= 75 ? '#059669' : '#dc2626' }]}>{stats.percentage}%</Text>
-            <View style={[styles.chip, { backgroundColor: stats.percentage >= 75 ? 'rgba(5, 150, 105, 0.15)' : 'rgba(220, 38, 38, 0.15)' }]}>
-              <MaterialIcons name={stats.percentage >= 75 ? "trending-up" : "trending-down"} size={12} color={stats.percentage >= 75 ? '#059669' : '#dc2626'} />
-              <Text style={[styles.chipText, { color: stats.percentage >= 75 ? '#059669' : '#dc2626' }]}>{stats.percentage >= 75 ? 'On Track' : 'At Risk'}</Text>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{stats.total}</Text>
+              <Text style={styles.statLabel}>Total Classes</Text>
             </View>
           </View>
         </View>
       </AnimatedFadeIn>
 
       <AnimatedFadeIn delay={150}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Subject Breakdown</Text>
-        </View>
+        <Text style={styles.sectionTitle}>Subject Breakdown</Text>
       </AnimatedFadeIn>
     </>
   );
 
-  const renderSubject = ({ item: sub, index }: { item: any, index: number }) => (
-    <AnimatedFadeIn delay={150 + (index * 40)}>
-      <TouchableOpacity onPress={() => setSelectedStat(sub)} style={styles.subjectCard}>
-        <View style={styles.subjectRow}>
-          <View style={[styles.subjectDot, { backgroundColor: sub.percentage >= 75 ? theme.colors.secondary : theme.colors.error }]} />
-          <View style={styles.subjectInfo}>
-            <Text style={styles.subjectName}>{sub.name}</Text>
-            <Text style={styles.subjectMeta}>{sub.attended}/{sub.total} classes</Text>
+  const renderSubject = ({ item: sub, index }: { item: any, index: number }) => {
+    const pctColor = sub.percentage >= 75 ? theme.colors.secondary : (sub.percentage >= 65 ? '#FF9F0A' : theme.colors.error);
+    return (
+      <AnimatedFadeIn delay={150 + (index * 40)}>
+        <TouchableOpacity onPress={() => setSelectedStat(sub)} style={styles.subjectCard} activeOpacity={0.85}>
+          <View style={styles.subjectRow}>
+            <View style={[styles.subjectTile, { backgroundColor: tileColor(sub.subject) }]}>
+              <MaterialIcons name="menu-book" size={22} color="#fff" />
+            </View>
+            <View style={styles.subjectInfo}>
+              <Text style={styles.subjectName} numberOfLines={1}>{sub.name}</Text>
+              <Text style={styles.subjectMeta}>
+                {sub.attended}/{sub.total} classes{sub.total > 0 ? (sub.percentage >= 75 ? ` · ${sub.buffer} bunks left` : ` · attend ${sub.needed} to reach 75%`) : ''}
+              </Text>
+            </View>
+            <Text style={[styles.subjectPct, { color: pctColor }]}>{sub.percentage}%</Text>
+            <Chevron />
           </View>
-          <View style={{ alignItems: 'flex-end', flexDirection: 'row', gap: 4 }}>
-            <Text style={styles.subjectPct}>{sub.percentage}%</Text>
-            <MaterialIcons name="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
+          <View style={styles.progressBarBg}>
+            <View style={[styles.progressBarFill, {
+              width: `${Math.min(sub.percentage, 100)}%`,
+              backgroundColor: pctColor,
+            }]} />
+            <View style={styles.targetTick} />
           </View>
-        </View>
-        <View style={styles.progressBarBg}>
-          <View style={[styles.progressBarFill, { 
-            width: `${Math.min(sub.percentage, 100)}%`,
-            backgroundColor: sub.percentage >= 75 ? theme.colors.secondary : theme.colors.error
-          }]} />
-        </View>
-      </TouchableOpacity>
-    </AnimatedFadeIn>
-  );
+        </TouchableOpacity>
+      </AnimatedFadeIn>
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -264,35 +241,33 @@ export default function AnalyticsView() {
 
 const makeStyles = (theme: any) => StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },
-  scrollContent: { padding: 24, paddingBottom: 100 },
-  pageTitle: { fontSize: 24, fontWeight: '700', color: theme.colors.onSurface, marginBottom: 20, fontFamily: 'Manrope-Bold' },
-  
-  filterRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
-  filterPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 24, borderWidth: 1, borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surface },
-  filterPillText: { fontSize: 13, fontFamily: 'Manrope-Medium', color: theme.colors.onSurface },
-
-  cardsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 32 },
-  card: { width: '47%', backgroundColor: theme.colors.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: theme.colors.outlineVariant },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  cardLabel: { color: theme.colors.onSurfaceVariant, fontSize: 13, fontFamily: 'Manrope-Medium' },
-  cardValue: { fontSize: 28, fontFamily: 'Manrope-Bold', marginBottom: 16 },
-  
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, alignSelf: 'flex-start' },
-  chipText: { fontSize: 11, fontFamily: 'Manrope-SemiBold' },
-
-  sectionHeader: { marginBottom: 16 },
-  sectionTitle: { color: theme.colors.onSurface, fontSize: 16, fontWeight: '600', fontFamily: 'Manrope-SemiBold' },
-
-  emptyText: { textAlign: 'center', color: theme.colors.onSurfaceVariant, fontFamily: 'Manrope-Medium', fontSize: 13, paddingVertical: 12 },
-
-  subjectsSection: { marginTop: 4 },
-  subjectCard: { backgroundColor: theme.colors.surface, borderRadius: 16, padding: 16, marginBottom: 10, borderWidth: 1, borderColor: theme.colors.outlineVariant },
-  subjectRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  subjectDot: { width: 10, height: 10, borderRadius: 5, marginRight: 12 },
+  scrollContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 120 },
+  pageKicker: { fontSize: 15, fontWeight: '500', color: theme.colors.onSurfaceVariant },
+  pageTitle: { fontSize: 34, fontWeight: '700', letterSpacing: -0.4, color: theme.colors.onSurface, marginTop: 2 },
+  segmented: { flexDirection: 'row', backgroundColor: theme.colors.surfaceVariant, borderRadius: 12, padding: 2, marginTop: 16 },
+  filterPill: { flex: 1, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
+  filterPillActive: { backgroundColor: theme.colors.surfaceContainerHighest },
+  filterPillText: { fontSize: 13, fontWeight: '500', color: theme.colors.onSurface },
+  filterPillTextActive: { fontWeight: '600' },
+  summaryCard: { backgroundColor: theme.colors.surface, borderRadius: 26, padding: 20, marginTop: 18 },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  summaryCopy: { flex: 1 },
+  summaryTitle: { fontSize: 17, fontWeight: '600', color: theme.colors.onSurface },
+  summaryText: { fontSize: 15, lineHeight: 21, color: theme.colors.onSurfaceVariant, marginTop: 5 },
+  statsRow: { flexDirection: 'row', marginTop: 18, paddingTop: 15, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.outline },
+  stat: { flex: 1 },
+  statValue: { fontSize: 20, fontWeight: '600', color: theme.colors.onSurface },
+  statLabel: { fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 1 },
+  sectionTitle: { fontSize: 20, fontWeight: '700', letterSpacing: -0.3, color: theme.colors.onSurface, marginTop: 26, marginBottom: 10 },
+  emptyText: { textAlign: 'center', color: theme.colors.onSurfaceVariant, fontSize: 15, paddingVertical: 12 },
+  subjectCard: { backgroundColor: theme.colors.surface, borderRadius: 26, padding: 16, marginBottom: 12 },
+  subjectRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  subjectTile: { width: 44, height: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   subjectInfo: { flex: 1 },
-  subjectName: { fontSize: 15, fontWeight: '600', color: theme.colors.onSurface, fontFamily: 'Manrope-SemiBold' },
-  subjectMeta: { fontSize: 13, color: theme.colors.onSurfaceVariant, fontFamily: 'Manrope-Regular', marginTop: 2 },
-  subjectPct: { fontSize: 15, fontWeight: '700', color: theme.colors.onSurface, fontFamily: 'Manrope-Bold' },
-  progressBarBg: { height: 6, backgroundColor: theme.colors.surfaceContainerHigh, borderRadius: 3, overflow: 'hidden' },
-  progressBarFill: { height: '100%', borderRadius: 3 },
+  subjectName: { fontSize: 17, fontWeight: '600', color: theme.colors.onSurface },
+  subjectMeta: { fontSize: 14, color: theme.colors.onSurfaceVariant, marginTop: 1 },
+  subjectPct: { fontSize: 22, fontWeight: '700' },
+  progressBarBg: { height: 7, backgroundColor: theme.colors.surfaceVariant, borderRadius: 999, marginTop: 14 },
+  progressBarFill: { height: '100%', borderRadius: 999 },
+  targetTick: { position: 'absolute', left: '75%', top: -3, width: 2, height: 13, borderRadius: 2, backgroundColor: theme.colors.onSurfaceVariant },
 });

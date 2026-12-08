@@ -65,12 +65,25 @@ export default function RootLayout() {
 }
 
 import { useThemeContext } from '../context/ThemeContext';
+import { StatusBar } from 'expo-status-bar';
 
 function RootLayoutNav() {
-  const { isDark } = useThemeContext();
+  const { isDark, theme } = useThemeContext();
+  const navTheme = {
+    ...(isDark ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(isDark ? DarkTheme : DefaultTheme).colors,
+      background: theme.colors.background,
+      card: theme.colors.background,
+      text: theme.colors.onSurface,
+      primary: theme.colors.primary,
+      border: theme.colors.outlineVariant,
+    },
+  };
 
   return (
-    <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navTheme}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />

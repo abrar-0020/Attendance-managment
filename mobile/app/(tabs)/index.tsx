@@ -15,6 +15,7 @@ import { useThemeContext } from '../../context/ThemeContext';
 import { notificationService } from '../../services/notifications';
 import { refreshWidget } from '../../utils/widgetRefresh';
 import { AnimatedFadeIn } from '../../components/AnimatedFadeIn';
+import { AttendanceRing, Chevron } from '../../components/AppleUI';
 
 const { width } = Dimensions.get('window');
 
@@ -187,75 +188,72 @@ export default function HomeView() {
     <>
       <AnimatedFadeIn delay={0}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>{getGreeting()}</Text>
-            <Text style={styles.username}>{profile.name || 'Student'}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.dateText}>{getTodayLabel()}</Text>
+            <Text style={styles.largeTitle}>Today</Text>
           </View>
           <TouchableOpacity style={styles.iconButton}>
-            <MaterialIcons name="notifications-none" size={24} color={theme.colors.onSurface} />
+            <MaterialIcons name="notifications-none" size={22} color={theme.colors.onSurface} />
           </TouchableOpacity>
         </View>
-        <Text style={styles.dateText}>{getTodayLabel()}</Text>
       </AnimatedFadeIn>
 
       <AnimatedFadeIn delay={50}>
-        <LinearGradient
-          colors={[theme.colors.primary, theme.colors.primaryDark]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.heroSection}
-        >
-          <View style={styles.heroContent}>
-            <Text style={styles.heroLabel}>Up Next</Text>
-            {nextClass ? (
-              <View style={styles.heroClassInfo}>
-                <Text style={styles.heroClassName}>{nextClass.subjectName || nextClass.subject}</Text>
-                <Text style={styles.heroClassMeta}>{nextClass.starttime} - {nextClass.endtime} • Room {nextClass.room}</Text>
-              </View>
-            ) : (
-              <View style={styles.heroClassInfo}>
-                <Text style={styles.heroClassName}>No more classes</Text>
-                <Text style={styles.heroClassMeta}>You're all set for today!</Text>
-              </View>
-            )}
+        <View style={styles.summaryCard}>
+          <View style={styles.summaryRow}>
+            <AttendanceRing percentage={overall.percentage} />
+            <View style={styles.summaryCopy}>
+              <Text style={styles.summaryTitle}>Overall Attendance</Text>
+              <Text style={styles.summaryText}>
+                {overall.percentage >= 75
+                  ? <>You can miss <Text style={styles.summaryStrong}>{overall.bunksLeft} more class{overall.bunksLeft !== 1 ? 'es' : ''}</Text> and stay above 75%.</>
+                  : <>You are below the <Text style={styles.summaryStrong}>75%</Text> target. Attend upcoming classes to recover.</>}
+              </Text>
+            </View>
           </View>
-        </LinearGradient>
+          <View style={styles.statsRow}>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{overall.attended}</Text>
+              <Text style={styles.statLabel}>Attended</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{overall.total - overall.attended}</Text>
+              <Text style={styles.statLabel}>Missed</Text>
+            </View>
+            <View style={styles.stat}>
+              <Text style={styles.statValue}>{overall.total}</Text>
+              <Text style={styles.statLabel}>Total Classes</Text>
+            </View>
+          </View>
+        </View>
       </AnimatedFadeIn>
 
       <AnimatedFadeIn delay={100}>
-        <View style={styles.cardsGrid}>
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <MaterialIcons name="event-available" size={16} color={theme.colors.primary} />
-              <Text style={styles.cardLabel}>Bunks Left</Text>
-            </View>
-            <Text style={styles.cardValue}>{overall.bunksLeft}</Text>
-            <Text style={styles.cardSub}>Remaining</Text>
-          </View>
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <MaterialIcons name="check-circle" size={16} color={theme.colors.secondary} />
-              <Text style={styles.cardLabel}>Attended</Text>
-            </View>
-            <Text style={styles.cardValue}>{overall.attended}</Text>
-            <Text style={styles.cardSub}>Classes</Text>
-          </View>
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <MaterialIcons name="cancel" size={16} color={theme.colors.error} />
-              <Text style={styles.cardLabel}>Missed</Text>
-            </View>
-            <Text style={styles.cardValue}>{overall.total - overall.attended}</Text>
-            <Text style={styles.cardSub}>Classes</Text>
-          </View>
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <MaterialIcons name="insights" size={16} color={theme.colors.primary} />
-              <Text style={styles.cardLabel}>Overall</Text>
-            </View>
-            <Text style={styles.cardValue}>{overall.percentage}%</Text>
-            <Text style={styles.cardSub}>Score</Text>
-          </View>
+        <Text style={styles.sectionTitle}>Next Class</Text>
+        <View style={styles.nextCard}>
+          {nextClass ? (
+            <>
+              <View style={styles.nextHead}>
+                <Text style={styles.nextWhen}>Starts {nextClass.starttime}</Text>
+                <Text style={styles.nextRoom}>Room {nextClass.room || 'TBA'}</Text>
+              </View>
+              <Text style={styles.nextName}>{nextClass.subjectName || nextClass.subject}</Text>
+              <Text style={styles.nextMeta}>{nextClass.starttime} – {nextClass.endtime}</Text>
+              <View style={styles.nextActions}>
+                <TouchableOpacity style={styles.presentBtn} onPress={() => markClass('present')} activeOpacity={0.85}>
+                  <Text style={styles.presentBtnText}>Mark Present</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.absentBtn} onPress={() => markClass('absent')} activeOpacity={0.85}>
+                  <Text style={styles.absentBtnText}>Mark Absent</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={styles.nextName}>No more classes</Text>
+              <Text style={styles.nextMeta}>You're all set for today!</Text>
+            </>
+          )}
         </View>
       </AnimatedFadeIn>
 
@@ -272,23 +270,16 @@ export default function HomeView() {
 
   const renderRecentRecord = ({ item, index }: { item: any, index: number }) => (
     <AnimatedFadeIn delay={150 + (index * 40)}>
-      <View style={styles.historyCardContainer}>
-        <LinearGradient
-          colors={[theme.colors.primary, theme.colors.primaryDark]}
-          style={styles.historyCardGradient}
-        >
-          {/* Left Date Block */}
-          <View style={styles.historyLeftBox}>
-            <Text style={styles.historyDateNum}>{new Date(item.date).getDate()}</Text>
-            <Text style={styles.historyDateDay}>{new Date(item.date).toLocaleDateString('en-US', { weekday: 'short' })}</Text>
-          </View>
-          
-          {/* Right Content - Summary */}
-          <View style={styles.historyRightContent}>
-            <Text style={styles.historySubjectName}>{item.attended}/{item.total} Classes Attended</Text>
-            <Text style={styles.historyMoreText}>8:50 AM to 4:15 PM</Text>
-          </View>
-        </LinearGradient>
+      <View style={styles.historyRow}>
+        <View style={styles.historyDateTile}>
+          <Text style={styles.historyDateNum}>{new Date(item.date).getDate()}</Text>
+          <Text style={styles.historyDateDay}>{new Date(item.date).toLocaleDateString('en-US', { weekday: 'short' })}</Text>
+        </View>
+        <View style={styles.historyRightContent}>
+          <Text style={styles.historySubjectName}>{item.attended}/{item.total} Classes Attended</Text>
+          <Text style={styles.historyMoreText}>{item.checkIn} to {item.checkOut}</Text>
+        </View>
+        <Chevron />
       </View>
     </AnimatedFadeIn>
   );
@@ -309,7 +300,7 @@ export default function HomeView() {
         </Text>
         <TouchableOpacity
           onPress={() => router.push('/settings-modals/linways-sync')}
-          style={{ backgroundColor: theme.colors.primary, paddingHorizontal: 32, paddingVertical: 14, borderRadius: 12, marginTop: 32 }}
+          style={{ backgroundColor: theme.colors.primary, paddingHorizontal: 32, paddingVertical: 14, borderRadius: 999, marginTop: 32 }}
         >
           <Text style={{ color: theme.colors.onPrimary, fontFamily: 'Manrope-SemiBold', fontSize: 16 }}>Connect Linways</Text>
         </TouchableOpacity>
@@ -341,39 +332,42 @@ export default function HomeView() {
 
 const makeStyles = (theme: any) => StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.colors.background },
-  scrollContent: { padding: 24, paddingBottom: 100 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 },
-  greeting: { color: theme.colors.onSurfaceVariant, fontSize: 14, fontFamily: 'Manrope-Regular' },
-  username: { color: theme.colors.onSurface, fontSize: 20, fontWeight: '600', marginTop: 4, fontFamily: 'Manrope-Bold' },
-  dateText: { fontSize: 12, color: theme.colors.onSurfaceVariant, marginBottom: 24, fontFamily: 'Manrope-Regular' },
-  iconButton: { padding: 8, backgroundColor: 'transparent', borderRadius: 8 },
-  heroSection: { borderRadius: 24, padding: 24, marginBottom: 24, elevation: 4, shadowColor: theme.colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 },
-  heroContent: { alignItems: 'center' },
-  heroLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 14, marginBottom: 4, fontFamily: 'Manrope-Medium' },
-  heroClassInfo: { alignItems: 'center', marginBottom: 24 },
-  heroClassName: { color: 'white', fontSize: 28, fontWeight: '600', textAlign: 'center', fontFamily: 'Manrope-Bold' },
-  heroClassMeta: { color: 'rgba(255,255,255,0.9)', fontSize: 14, marginTop: 4, fontFamily: 'Manrope-Regular' },
-  heroBtnTextOutline: { color: 'white', fontWeight: '600', fontFamily: 'Manrope-SemiBold' },
-  cardsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginBottom: 24 },
-  card: { width: '47%', backgroundColor: theme.colors.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: theme.colors.outlineVariant },
-  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  cardLabel: { color: theme.colors.onSurfaceVariant, fontSize: 14, fontFamily: 'Manrope-Medium' },
-  cardValue: { color: theme.colors.onSurface, fontSize: 24, fontWeight: '600', marginBottom: 4, fontFamily: 'Manrope-Bold' },
-  cardSub: { color: theme.colors.onSurfaceVariant, fontSize: 12, fontFamily: 'Manrope-Regular' },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  sectionTitle: { color: theme.colors.onSurface, fontSize: 16, fontWeight: '600', fontFamily: 'Manrope-SemiBold' },
-  seeMoreBtn: { color: theme.colors.primary, fontSize: 14, fontFamily: 'Manrope-Medium' },
-  historyCards: { gap: 12 },
-  historyCardContainer: { borderRadius: 16, overflow: 'hidden' },
-  historyCardGradient: { flexDirection: 'row', padding: 16, alignItems: 'center' },
-  historyLeftBox: { width: 60, height: 60, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: 16 },
-  historyDateNum: { fontSize: 22, fontFamily: 'Manrope-Bold', color: 'white', marginBottom: -4 },
-  historyDateDay: { fontSize: 11, fontFamily: 'Manrope-Medium', color: 'rgba(255,255,255,0.8)' },
-  historyRightContent: { flex: 1, justifyContent: 'center', paddingTop: 6 },
-  historySubjectRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  historySubjectName: { flex: 1, fontSize: 14, fontFamily: 'Manrope-Medium', color: 'white', marginRight: 12 },
-  historyStatusDot: { width: 8, height: 8, borderRadius: 4 },
-  historyMoreText: { fontSize: 11, fontFamily: 'Manrope-Regular', color: 'rgba(255,255,255,0.6)', marginTop: -2 },
-  emptyHistory: { alignItems: 'center', padding: 24, backgroundColor: theme.colors.surfaceContainerLowest, borderRadius: 16, borderWidth: 1, borderColor: theme.colors.outlineVariant },
-  emptyText: { color: theme.colors.onSurfaceVariant, fontFamily: 'Manrope-Regular' }
+  scrollContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 120 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  dateText: { fontSize: 15, fontWeight: '500', color: theme.colors.onSurfaceVariant },
+  largeTitle: { fontSize: 34, fontWeight: '700', letterSpacing: -0.4, color: theme.colors.onSurface, marginTop: 2 },
+  iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.surfaceVariant, marginTop: 14 },
+  summaryCard: { backgroundColor: theme.colors.surface, borderRadius: 26, padding: 20, marginTop: 18 },
+  summaryRow: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  summaryCopy: { flex: 1 },
+  summaryTitle: { fontSize: 17, fontWeight: '600', color: theme.colors.onSurface },
+  summaryText: { fontSize: 15, lineHeight: 21, color: theme.colors.onSurfaceVariant, marginTop: 5 },
+  summaryStrong: { fontWeight: '600', color: theme.colors.onSurface },
+  statsRow: { flexDirection: 'row', marginTop: 18, paddingTop: 15, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.colors.outline },
+  stat: { flex: 1 },
+  statValue: { fontSize: 20, fontWeight: '600', color: theme.colors.onSurface },
+  statLabel: { fontSize: 13, color: theme.colors.onSurfaceVariant, marginTop: 1 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 26 },
+  sectionTitle: { fontSize: 20, fontWeight: '700', letterSpacing: -0.3, color: theme.colors.onSurface, marginTop: 26, marginBottom: 10 },
+  seeMoreBtn: { color: theme.colors.primary, fontSize: 15, fontWeight: '500' },
+  nextCard: { backgroundColor: theme.colors.surface, borderRadius: 26, padding: 20 },
+  nextHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  nextWhen: { fontSize: 13, fontWeight: '600', color: '#FF9F0A' },
+  nextRoom: { fontSize: 13, color: theme.colors.onSurfaceVariant },
+  nextName: { fontSize: 17, fontWeight: '600', lineHeight: 22, color: theme.colors.onSurface, marginTop: 7 },
+  nextMeta: { fontSize: 15, color: theme.colors.onSurfaceVariant, marginTop: 2 },
+  nextActions: { flexDirection: 'row', gap: 12, marginTop: 18 },
+  presentBtn: { flex: 1, backgroundColor: theme.colors.secondary, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
+  presentBtnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  absentBtn: { flex: 0.8, backgroundColor: theme.colors.surfaceVariant, borderRadius: 999, paddingVertical: 14, alignItems: 'center' },
+  absentBtnText: { color: theme.colors.onSurface, fontSize: 16, fontWeight: '600' },
+  historyRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.colors.surface, borderRadius: 26, padding: 16, gap: 14 },
+  historyDateTile: { width: 52, height: 52, borderRadius: 14, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' },
+  historyDateNum: { fontSize: 20, fontWeight: '700', color: '#fff', lineHeight: 22 },
+  historyDateDay: { fontSize: 11, fontWeight: '500', color: 'rgba(255,255,255,0.85)' },
+  historyRightContent: { flex: 1 },
+  historySubjectName: { fontSize: 16, color: theme.colors.onSurface },
+  historyMoreText: { fontSize: 14, color: theme.colors.onSurfaceVariant, marginTop: 1 },
+  emptyHistory: { alignItems: 'center', padding: 24, backgroundColor: theme.colors.surface, borderRadius: 26 },
+  emptyText: { color: theme.colors.onSurfaceVariant, fontSize: 15 },
 });
